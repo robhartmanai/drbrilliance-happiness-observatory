@@ -1,0 +1,504 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Happiness Observatory — Mock Dashboard</title>
+<style>
+  :root {
+    --bg: #071114;
+    --panel: #0d1b1f;
+    --panel-2: #11242a;
+    --line: rgba(255, 255, 255, 0.10);
+    --text: #e8f4f1;
+    --muted: #9fb8b4;
+    --teal: #5ff2d2;
+    --indigo: #7b6cff;
+    --amber: #ffcf6b;
+    --danger: #ff8a8a;
+    --good: #7de2a8;
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    min-height: 100vh;
+    background:
+      radial-gradient(circle at 15% 0%, rgba(95, 242, 210, 0.12), transparent 34%),
+      radial-gradient(circle at 90% 10%, rgba(123, 108, 255, 0.14), transparent 30%),
+      var(--bg);
+    color: var(--text);
+    font: 14px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  }
+
+  .wrap {
+    width: min(1240px, 96vw);
+    margin: 0 auto;
+    padding: 26px 0 44px;
+  }
+
+  header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 18px;
+    flex-wrap: wrap;
+    margin-bottom: 20px;
+  }
+
+  .eyebrow {
+    margin: 0 0 6px;
+    color: var(--teal);
+    font-size: 11px;
+    font-weight: 900;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+  }
+
+  h1 {
+    margin: 0;
+    font-size: clamp(28px, 4vw, 44px);
+    line-height: 1.05;
+    letter-spacing: -0.04em;
+  }
+
+  .sub {
+    margin: 8px 0 0;
+    color: var(--muted);
+    max-width: 760px;
+  }
+
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 9px 12px;
+    border: 1px solid rgba(255, 207, 107, 0.35);
+    border-radius: 999px;
+    background: rgba(255, 207, 107, 0.10);
+    color: var(--amber);
+    font-size: 11px;
+    font-weight: 900;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+  }
+
+  .kpis {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+    gap: 12px;
+    margin: 20px 0 18px;
+  }
+
+  .kpi {
+    padding: 16px;
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    background: linear-gradient(180deg, rgba(255,255,255,0.055), rgba(255,255,255,0.015));
+  }
+
+  .kpi span {
+    display: block;
+    color: var(--muted);
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.10em;
+    text-transform: uppercase;
+  }
+
+  .kpi strong {
+    display: block;
+    margin-top: 8px;
+    font-size: 26px;
+    line-height: 1;
+  }
+
+  .kpi small {
+    display: block;
+    margin-top: 7px;
+    color: var(--muted);
+    font-size: 11px;
+  }
+
+  .tabs {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin: 18px 0 16px;
+  }
+
+  .tabs button {
+    appearance: none;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    padding: 10px 14px;
+    background: rgba(255,255,255,0.04);
+    color: var(--muted);
+    font: inherit;
+    font-size: 12px;
+    font-weight: 800;
+    cursor: pointer;
+  }
+
+  .tabs button[aria-selected="true"] {
+    background: rgba(95, 242, 210, 0.14);
+    border-color: rgba(95, 242, 210, 0.45);
+    color: var(--text);
+  }
+
+  .panel {
+    display: none;
+    padding: 18px;
+    border: 1px solid var(--line);
+    border-radius: 20px;
+    background: rgba(10, 22, 26, 0.72);
+  }
+
+  .panel.active { display: block; }
+
+  .panel h2 {
+    margin: 0 0 12px;
+    font-size: 20px;
+  }
+
+  .grid-2 {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 16px;
+  }
+
+  .card {
+    padding: 16px;
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    background: rgba(255,255,255,0.035);
+  }
+
+  .card h3 {
+    margin: 0 0 10px;
+    font-size: 14px;
+  }
+
+  .muted {
+    color: var(--muted);
+    font-size: 12px;
+  }
+
+  .bars { display: grid; gap: 10px; }
+
+  .bar-row {
+    display: grid;
+    grid-template-columns: 110px 1fr 48px;
+    gap: 10px;
+    align-items: center;
+    font-size: 12px;
+  }
+
+  .bar {
+    height: 10px;
+    border-radius: 999px;
+    background: rgba(255,255,255,0.09);
+    overflow: hidden;
+  }
+
+  .bar > div {
+    height: 100%;
+    border-radius: inherit;
+    background: linear-gradient(90deg, var(--teal), var(--indigo));
+  }
+
+  .table-wrap {
+    overflow-x: auto;
+    padding-bottom: 4px;
+  }
+
+  table {
+    width: 100%;
+    min-width: 620px;
+    border-collapse: collapse;
+    font-size: 12px;
+  }
+
+  th, td {
+    padding: 10px 9px;
+    border-bottom: 1px solid var(--line);
+    text-align: left;
+    vertical-align: top;
+  }
+
+  th {
+    color: var(--muted);
+    font-size: 10px;
+    letter-spacing: 0.10em;
+    text-transform: uppercase;
+  }
+
+  tr:last-child td { border-bottom: 0; }
+
+  .pill {
+    display: inline-block;
+    padding: 4px 8px;
+    border-radius: 999px;
+    font-size: 10px;
+    font-weight: 900;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+
+  .pill.good { background: rgba(125, 226, 168, 0.14); color: var(--good); }
+  .pill.warn { background: rgba(255, 207, 107, 0.14); color: var(--amber); }
+  .pill.bad { background: rgba(255, 138, 138, 0.14); color: var(--danger); }
+  .pill.muted { background: rgba(255,255,255,0.08); color: var(--muted); }
+
+  .quotes {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 12px;
+  }
+
+  .quote {
+    padding: 16px;
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    background: rgba(255,255,255,0.035);
+  }
+
+  .quote p {
+    margin: 0 0 12px;
+    font-size: 15px;
+  }
+
+  .quote footer {
+    color: var(--muted);
+    font-size: 11px;
+  }
+
+  .status {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 12px;
+  }
+
+  .node {
+    padding: 16px;
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    background: rgba(255,255,255,0.035);
+  }
+
+  .node strong {
+    display: block;
+    margin-bottom: 6px;
+  }
+
+  .note {
+    margin-top: 18px;
+    padding: 14px 16px;
+    border: 1px solid rgba(255, 207, 107, 0.25);
+    border-radius: 14px;
+    background: rgba(255, 207, 107, 0.07);
+    color: #ffe7b0;
+    font-size: 12px;
+  }
+
+  .footer {
+    margin-top: 18px;
+    color: var(--muted);
+    font-size: 11px;
+  }
+
+  @media (max-width: 640px) {
+    .wrap { width: 96vw; padding-top: 18px; }
+    .bar-row { grid-template-columns: 82px 1fr 40px; }
+    table { font-size: 11px; }
+    th, td { padding: 8px 6px; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <p class="eyebrow">Happiness Observatory · mock dashboard</p>
+      <h1>See the loop, not just the highlights</h1>
+      <p class="sub">A mock view for onboarding answers, testimonials, content tracking, bot review, and decentralized resilience. This is not live data.</p>
+    </div>
+    <div class="badge">Mock data · not live</div>
+  </header>
+
+  <section class="kpis" aria-label="Key metrics">
+    <div class="kpi"><span>Responses</span><strong>148</strong><small>Last 30 days · mock</small></div>
+    <div class="kpi"><span>Testimonials</span><strong>12</strong><small>4 approved to use</small></div>
+    <div class="kpi"><span>Pending review</span><strong>7</strong><small>Need consent/rights check</small></div>
+    <div class="kpi"><span>Consent complete</span><strong>91%</strong><small>Of started forms</small></div>
+    <div class="kpi"><span>Resilience</span><strong>82%</strong><small>Mock sync/failover score</small></div>
+  </section>
+
+  <nav class="tabs" aria-label="Dashboard sections">
+    <button type="button" data-panel="overview" aria-selected="true">Overview</button>
+    <button type="button" data-panel="responses">Responses</button>
+    <button type="button" data-panel="testimonials">Testimonials</button>
+    <button type="button" data-panel="tracking">Tracking</button>
+    <button type="button" data-panel="queue">Bot queue</button>
+    <button type="button" data-panel="resilience">Resilience</button>
+  </nav>
+
+  <section class="panel active" id="overview">
+    <h2>Overview</h2>
+    <div class="grid-2">
+      <div class="card">
+        <h3>Responses by day</h3>
+        <div class="bars">
+          <div class="bar-row"><span>Mon</span><div class="bar"><div style="width: 42%"></div></div><span>18</span></div>
+          <div class="bar-row"><span>Tue</span><div class="bar"><div style="width: 58%"></div></div><span>25</span></div>
+          <div class="bar-row"><span>Wed</span><div class="bar"><div style="width: 36%"></div></div><span>15</span></div>
+          <div class="bar-row"><span>Thu</span><div class="bar"><div style="width: 70%"></div></div><span>31</span></div>
+          <div class="bar-row"><span>Fri</span><div class="bar"><div style="width: 52%"></div></div><span>23</span></div>
+          <div class="bar-row"><span>Sat</span><div class="bar"><div style="width: 64%"></div></div><span>28</span></div>
+          <div class="bar-row"><span>Sun</span><div class="bar"><div style="width: 30%"></div></div><span>13</span></div>
+        </div>
+      </div>
+      <div class="card">
+        <h3>Questions from the show queue</h3>
+        <ul class="muted" style="margin:0; padding-left:18px; line-height:1.7">
+          <li>“How do we keep the loop calm during busy days?”</li>
+          <li>“What counts as a valid coloring submission?”</li>
+          <li>“Can kids submit without a parent?”</li>
+          <li>“How do we handle a withdrawal?”</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card" style="margin-top:16px">
+      <h3>Where people came from</h3>
+      <div class="bars">
+        <div class="bar-row"><span>Telegram</span><div class="bar"><div style="width: 62%"></div></div><span>58</span></div>
+        <div class="bar-row"><span>Instagram</span><div class="bar"><div style="width: 38%"></div></div><span>36</span></div>
+        <div class="bar-row"><span>WhatsApp</span><div class="bar"><div style="width: 24%"></div></div><span>22</span></div>
+        <div class="bar-row"><span>QR / event</span><div class="bar"><div style="width: 18%"></div></div><span>17</span></div>
+        <div class="bar-row"><span>Direct</span><div class="bar"><div style="width: 12%"></div></div><span>11</span></div>
+      </div>
+    </div>
+
+    <div class="note">Mock data only. Self-report, not a scientific measure. Small samples are anecdotes. Do not use faces or facial expressions as proof of happiness.</div>
+  </section>
+
+  <section class="panel" id="responses">
+    <h2>Responses</h2>
+    <div class="table-wrap"><table>
+      <thead>
+        <tr><th>Date</th><th>Channel</th><th>Sleep (-5–5)</th><th>Stress (-5–5)</th><th>Pain (-5–5)</th><th>Consent</th><th>Status</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Dec 12</td><td>Telegram</td><td>2</td><td>-2</td><td>-4</td><td>Complete</td><td><span class="pill good">Approved</span></td></tr>
+        <tr><td>Dec 12</td><td>Instagram DM</td><td>-1</td><td>3</td><td>0</td><td>Complete</td><td><span class="pill warn">Review</span></td></tr>
+        <tr><td>Dec 11</td><td>WhatsApp</td><td>1</td><td>-1</td><td>-2</td><td>Complete</td><td><span class="pill good">Approved</span></td></tr>
+        <tr><td>Dec 11</td><td>QR / event</td><td>0</td><td>0</td><td>1</td><td>Pending</td><td><span class="pill warn">Consent</span></td></tr>
+        <tr><td>Dec 10</td><td>Telegram</td><td>3</td><td>-3</td><td>-3</td><td>Complete</td><td><span class="pill good">Approved</span></td></tr>
+        <tr><td>Dec 10</td><td>Referral</td><td>-2</td><td>4</td><td>2</td><td>Complete</td><td><span class="pill muted">New</span></td></tr>
+      </tbody>
+    </table></div>
+    <p class="muted" style="margin:12px 0 0">Mock rows. The real bot should store minimal data and keep artwork separate until consent is complete.</p>
+  </section>
+
+  <section class="panel" id="testimonials">
+    <h2>Testimonials</h2>
+    <div class="quotes">
+      <div class="quote">
+        <p>“The loop helped me slow down before a busy day.”</p>
+        <footer>Mock quote · Telegram · consent pending</footer>
+      </div>
+      <div class="quote">
+        <p>“The questions were simple. I liked that I could skip the art part.”</p>
+        <footer>Mock quote · Instagram · approved for site use</footer>
+      </div>
+      <div class="quote">
+        <p>“I liked that it was not another quiz. It felt like a check-in.”</p>
+        <footer>Mock quote · WhatsApp · approved for social use</footer>
+      </div>
+    </div>
+    <div class="card" style="margin-top:16px">
+      <h3>Testimonial rules</h3>
+      <p class="muted" style="margin:0">Use only with clear permission. Say where it can appear and for how long. For minors, use guardian consent and avoid identifying details. “Early participant” is not “scientifically proven.”</p>
+    </div>
+  </section>
+
+  <section class="panel" id="tracking">
+    <h2>Name &amp; link tracking</h2>
+    <div class="table-wrap"><table>
+      <thead><tr><th>Property / channel</th><th>Canonical name</th><th>URL / handle</th><th>UTM / pointer</th><th>Owner</th><th>Status</th></tr></thead>
+      <tbody>
+        <tr><td>Main site</td><td>Dr Brilliance</td><td>https://drbrilliance.com</td><td>launch / telegram</td><td>Team</td><td><span class="pill good">Live mock</span></td></tr>
+        <tr><td>Telegram bot</td><td>Happiness Observatory Bot</td><td>[@bot]</td><td>source=telegram</td><td>Admin</td><td><span class="pill warn">Not built</span></td></tr>
+        <tr><td>Instagram</td><td>@drbrilliance</td><td>[handle]</td><td>source=instagram</td><td>Social</td><td><span class="pill muted">Placeholder</span></td></tr>
+        <tr><td>WhatsApp</td><td>Dr Brilliance Chat</td><td>[number/link]</td><td>source=whatsapp</td><td>Support</td><td><span class="pill muted">Placeholder</span></td></tr>
+        <tr><td>Event QR</td><td>Happiness Observatory</td><td>[qr target]</td><td>source=qr</td><td>Events</td><td><span class="pill muted">Placeholder</span></td></tr>
+      </tbody>
+    </table></div>
+    <p class="muted" style="margin:12px 0 0">Use one canonical name per property. Test every link before sharing. Keep UTM parameters consistent.</p>
+  </section>
+
+  <section class="panel" id="queue">
+    <h2>Telegram bot queue</h2>
+    <div class="table-wrap"><table>
+      <thead><tr><th>ID</th><th>Mock handle</th><th>Sleep</th><th>Stress</th><th>Pain</th><th>Show question</th><th>Consent</th><th>Action</th></tr></thead>
+      <tbody>
+        <tr><td>001</td><td>@sample_one</td><td>2</td><td>-2</td><td>-4</td><td>“How do we keep it calm?”</td><td>Complete</td><td><span class="pill good">Approve</span></td></tr>
+        <tr><td>002</td><td>@sample_two</td><td>-1</td><td>3</td><td>0</td><td>“What makes a valid coloring?”</td><td>Pending</td><td><span class="pill warn">Check</span></td></tr>
+        <tr><td>003</td><td>@sample_three</td><td>1</td><td>-1</td><td>-2</td><td>“Can a kid submit?”</td><td>Complete</td><td><span class="pill good">Approve</span></td></tr>
+        <tr><td>004</td><td>@sample_four</td><td>0</td><td>0</td><td>1</td><td>“What happens next?”</td><td>Missing</td><td><span class="pill bad">Ask consent</span></td></tr>
+      </tbody>
+    </table></div>
+    <div class="card" style="margin-top:16px">
+      <h3>Bot rules</h3>
+      <ul class="muted" style="margin:0; padding-left:18px; line-height:1.7">
+        <li>Do not store artwork before consent.</li>
+        <li>For a child, require guardian submission/consent.</li>
+        <li>Keep PII minimal; allow deletion/withdrawal.</li>
+        <li>Do not infer emotion from faces.</li>
+        <li>Route payments/auctions through licensed or specialized tools; the bot should not hold funds.</li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="panel" id="resilience">
+    <h2>Resilience &amp; decentralization</h2>
+    <div class="status">
+      <div class="node"><strong>Primary node</strong><span class="pill good">Synced</span><p class="muted" style="margin:8px 0 0">Region A · last sync mock · backup queue 0</p></div>
+      <div class="node"><strong>Secondary node</strong><span class="pill warn">Syncing</span><p class="muted" style="margin:8px 0 0">Region B · replication in mock</p></div>
+      <div class="node"><strong>Cold backup</strong><span class="pill muted">Scheduled</span><p class="muted" style="margin:8px 0 0">Encrypted offsite · mock</p></div>
+      <div class="node"><strong>Offline mode</strong><span class="pill good">Ready</span><p class="muted" style="margin:8px 0 0">Local queue · sync on reconnect</p></div>
+    </div>
+    <div class="card" style="margin-top:16px">
+      <h3>Resilience checklist</h3>
+      <ul class="muted" style="margin:0; padding-left:18px; line-height:1.7">
+        <li>Multiple independent write/review paths where possible.</li>
+        <li>Encrypted backups and tested restore, not just backups.</li>
+        <li>Clear ownership and a simple runbook for failures.</li>
+        <li>No single point of failure for consent records or payouts.</li>
+        <li>Audit trail for approvals, payments, and deletions.</li>
+      </ul>
+    </div>
+    <div class="note">This is a mock status. Real decentralization still needs concrete hosting, data ownership, security, and recovery decisions.</div>
+  </section>
+
+  <p class="footer">Mock dashboard for planning only. No live responses, payments, or bot integration.</p>
+</div>
+
+<script>
+  const buttons = document.querySelectorAll(".tabs button");
+  const panels = document.querySelectorAll(".panel");
+
+  function activate(id) {
+    buttons.forEach(b => b.setAttribute("aria-selected", String(b.dataset.panel === id)));
+    panels.forEach(p => p.classList.toggle("active", p.id === id));
+  }
+
+  buttons.forEach(btn => {
+    btn.addEventListener("click", () => activate(btn.dataset.panel));
+  });
+</script>
+</body>
+</html>
