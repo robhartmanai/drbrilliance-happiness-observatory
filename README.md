@@ -7,6 +7,7 @@ This folder contains static prototype pages for the Dr Brilliance / Happiness Ob
 - `index.html` — simple landing page.
 - `HAPPINESS_OBSERVATORY_DASHBOARD_MOCKUP.html` — multi-tab mock dashboard.
 - `TV_LOOP.html` — auto-looping Hackeryoga TV visual prototype.
+- `coloring-pages-drbrilliance.pdf` — three print-ready coloring pages: Starry Night, Robot Friend, and Cosmic Flower.
 - `TELEGRAM_BOT_ONBOARDING.md` — onboarding copy and flow for a future Telegram bot.
 - `LAUNCH_TRACKING_SYSTEM.md` — naming, UTM, testimonial, and tracking notes.
 
